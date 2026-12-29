@@ -68,12 +68,17 @@
     </div>    
 
     <script>
-    // Sistemdeki kayıtlı kullanıcılar ve şifreleri
-    const KULLANICILAR = {
+    // Varsayılan kullanıcılar
+    const VARSAYILAN_KULLANICILAR = {
         "yusuf": { sifre: "Yusuf123*", rol: "Yönetici", adSoyad: "Yusuf Bey" },
         "ahmet": { sifre: "Ahmet123*", rol: "Personel", adSoyad: "Ahmet Yılmaz" },
-        "fatma":  { sifre: "Fatma123*",  rol: "Personel", adSoyad: "Fatma Kaya" }
+        "fatma": { sifre: "Fatma123*", rol: "Personel", adSoyad: "Fatma Kaya" }
     };
+
+    // Hafızada kayıtlı kullanıcı listesi yoksa varsayılanları kaydet
+    if (!localStorage.getItem("sera_kullanicilar")) {
+        localStorage.setItem("sera_kullanicilar", JSON.stringify(VARSAYILAN_KULLANICILAR));
+    }
 
     function sifrePuani(s) {
         var puan = 0;
@@ -106,7 +111,8 @@
     });
 
     function giris() {
-        var kadi = document.getElementById("kadi").value.trim().toLowerCase();
+        var hamKadi = document.getElementById("kadi").value.trim();
+        var kadi = hamKadi.toLocaleLowerCase("tr-TR");
         var sifre = document.getElementById("sifre").value.trim();
         var secilenRol = document.querySelector('input[name="rol"]:checked').value;
         var hata = document.getElementById("hata");
@@ -117,33 +123,31 @@
             return;
         }
 
-        // Kullanıcı sistemde kayıtlı mı?
+        // Güncel kullanıcı listesini hafızadan oku
+        var KULLANICILAR = JSON.parse(localStorage.getItem("sera_kullanicilar")) || VARSAYILAN_KULLANICILAR;
         var kayitli = KULLANICILAR[kadi];
+
         if (!kayitli) {
-            hata.innerText = "Hata: Böyle bir kullanıcı bulunamadı! (Geçerli: Yusuf, Ahmet, Fatma)";
+            hata.innerText = "Hata: Böyle bir kullanıcı bulunamadı!";
             hata.style.display = "block";
             return;
         }
 
-        // Rol eşleşiyor mu?
         if (kayitli.rol !== secilenRol) {
             hata.innerText = "Yetki Hatası: '" + kayitli.adSoyad + "' sadece " + kayitli.rol.toUpperCase() + " olarak giriş yapabilir!";
             hata.style.display = "block";
             return;
         }
 
-        // Şifre doğru mu?
         if (kayitli.sifre !== sifre) {
             hata.innerText = "Hata: Girdiğiniz şifre yanlış!";
             hata.style.display = "block";
             return;
         }
 
-        // Aktif kullanıcıyı kaydet
         localStorage.setItem("aktif_kullanici", kayitli.adSoyad);
         localStorage.setItem("aktif_rol", kayitli.rol);
 
-        // Giriş kaydını oluştur (Yönetici ekranında görünecek)
         var loglar = JSON.parse(localStorage.getItem("giris_loglari")) || [];
         var simdi = new Date();
         var zamanDamgasi = simdi.toLocaleDateString("tr-TR") + " " + simdi.toLocaleTimeString("tr-TR", {hour: '2-digit', minute:'2-digit'});
@@ -152,13 +156,14 @@
 
         window.location.href = "panel.html";
     }
-    document.addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-        giris();
-    }
-});
 
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            giris();
+        }
+    });
 </script>
+
 
 
 </body>

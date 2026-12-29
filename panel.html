@@ -191,6 +191,28 @@ th { background: #0f172a; color: #94a3b8; }
                 <tbody id="liste"></tbody>
             </table>
         </div>
+        <!-- YÖNETİCİYE ÖZEL PERSONEL EKLEME / ÇIKARMA PANELİ -->
+        <div class="panel" id="personelYonetimPaneli" style="display:none; border-color: #10b981;">
+            <h3 style="color: #34d399;">👥 Personel Yönetimi (Yeni Personel Ekle / Çıkar)</h3>
+            <div id="personelMesaj" class="alert"></div>
+            <div class="form-row" style="margin-bottom: 15px;">
+                <input type="text" id="yeniKadi" placeholder="Kullanıcı ID (örn: mehmet)">
+                <input type="text" id="yeniAdSoyad" placeholder="Ad Soyad (örn: Mehmet Demir)">
+                <input type="text" id="yeniSifre" placeholder="Şifre (örn: Mehmet123*)">
+                <button class="btn-add" onclick="personelEkle()">Personel Ekle</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kullanıcı ID</th>
+                        <th>Ad Soyad</th>
+                        <th>Yetki</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="personelListesi"></tbody>
+            </table>
+        </div>
 
         <!-- SADECE YÖNETİCİYE ÖZEL PANEL -->
         <div class="panel" id="yoneticiPaneli" style="display:none; border-color: #f59e0b;">
@@ -211,26 +233,43 @@ th { background: #0f172a; color: #94a3b8; }
     var aktifRol = localStorage.getItem("aktif_rol") || "Yönetici";
     var yoneticiMi = (aktifRol === "Yönetici");
 
+    const VARSAYILAN_KULLANICILAR = {
+        "yusuf": { sifre: "Yusuf123*", rol: "Yönetici", adSoyad: "Yusuf Bey" },
+        "ahmet": { sifre: "Ahmet123*", rol: "Personel", adSoyad: "Ahmet Yılmaz" },
+        "fatma": { sifre: "Fatma123*", rol: "Personel", adSoyad: "Fatma Kaya" }
+    };
+
+    if (!localStorage.getItem("sera_kullanicilar")) {
+        localStorage.setItem("sera_kullanicilar", JSON.stringify(VARSAYILAN_KULLANICILAR));
+    }
+
     document.getElementById("kullaniciBilgi").innerText = "Aktif Kullanıcı: " + aktifKullanici + " (" + aktifRol + ") | Güvenli Aralık: 15°C – 32°C";
+
     if (yoneticiMi) {
         document.getElementById("panelBaslik").innerText = "👑 Orhangazi Seracılık - Yönetici Kontrol Paneli";
+        document.getElementById("personelYonetimPaneli").style.display = "block";
         document.getElementById("yoneticiPaneli").style.display = "block";
         document.getElementById("islemBaslik").style.display = "table-cell";
+        personelleriCiz();
         loglariCiz();
     }
 
-   var kayitliVeriler = localStorage.getItem("sera_veriler");
-var veriler = kayitliVeriler ? JSON.parse(kayitliVeriler) : [];
+    var kayitliVeriler = localStorage.getItem("sera_veriler");
+    var veriler = kayitliVeriler ? JSON.parse(kayitliVeriler) : [];
 
-if (veriler.length === 0) {
-    veriler = [
-        { tarih: "2026-11-03", saat: "06:00", derece: 14.5, giren: "Ahmet Yılmaz" },
-        { tarih: "2026-11-03", saat: "12:00", derece: 29.0, giren: "Fatma Kaya" },
-        { tarih: "2026-11-03", saat: "15:00", derece: 34.0, giren: "Ahmet Yılmaz" }
-    ];
-    localStorage.setItem("sera_veriler", JSON.stringify(veriler));
-}
-   var filtreAcik = false;
+    if (veriler.length === 0) {
+        veriler = [
+            { tarih: "2026-12-29", saat: "06:00", derece: 13.5, giren: "Yusuf Bey" },
+            { tarih: "2026-12-29", saat: "12:00", derece: 18.0, giren: "Yusuf Bey" },
+            { tarih: "2026-12-29", saat: "15:00", derece: 12.5, giren: "Fatma Kaya" },
+            { tarih: "2026-11-03", saat: "06:00", derece: 14.5, giren: "Ahmet Yılmaz" },
+            { tarih: "2026-11-03", saat: "12:00", derece: 29.0, giren: "Fatma Kaya" },
+            { tarih: "2026-11-03", saat: "15:00", derece: 34.0, giren: "Ahmet Yılmaz" }
+        ];
+        localStorage.setItem("sera_veriler", JSON.stringify(veriler));
+    }
+
+    var filtreAcik = false;
 
     function hesapla() {
         var secilenGun = document.getElementById("ozetTarih").value;
@@ -258,12 +297,11 @@ if (veriler.length === 0) {
     }
 
     function ciz() {
-        // Aynı tarih olanları bir araya getirip saat sırasına göre dizer
-veriler.sort(function(a, b) {
-    var zamanA = a.tarih + " " + a.saat;
-    var zamanB = b.tarih + " " + b.saat;
-    return zamanB.localeCompare(zamanA);
-});
+        veriler.sort(function(a, b) {
+            var zamanA = a.tarih + " " + a.saat;
+            var zamanB = b.tarih + " " + b.saat;
+            return zamanB.localeCompare(zamanA);
+        });
 
         var tbody = document.getElementById("liste");
         tbody.innerHTML = "";
@@ -335,6 +373,65 @@ veriler.sort(function(a, b) {
         }
     }
 
+    // PERSONEL EKLEME / SİLME FONKSİYONLARI
+    function personelleriCiz() {
+        var pTbody = document.getElementById("personelListesi");
+        var liste = JSON.parse(localStorage.getItem("sera_kullanicilar")) || VARSAYILAN_KULLANICILAR;
+        pTbody.innerHTML = "";
+
+        for (var id in liste) {
+            var kisi = liste[id];
+            var islemBtn = (kisi.rol === "Yönetici")
+                ? "<span style='color:#94a3b8; font-size:0.85rem;'>Ana Yönetici</span>"
+                : "<button onclick=\"personelSil('" + id + "')\" style='background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer;'>Çıkar</button>";
+
+            pTbody.innerHTML += "<tr><td><b>" + id + "</b></td><td>" + kisi.adSoyad + "</td><td>" + kisi.rol + "</td><td>" + islemBtn + "</td></tr>";
+        }
+    }
+
+    function personelEkle() {
+        var id = document.getElementById("yeniKadi").value.trim().toLocaleLowerCase("tr-TR");
+        var adSoyad = document.getElementById("yeniAdSoyad").value.trim();
+        var sifre = document.getElementById("yeniSifre").value.trim();
+        var msg = document.getElementById("personelMesaj");
+
+        if (!id || !adSoyad || !sifre) {
+            msg.className = "alert danger";
+            msg.innerText = "Lütfen Kullanıcı ID, Ad Soyad ve Şifre alanlarının tamamını doldurunuz!";
+            msg.style.display = "block";
+            return;
+        }
+
+        var liste = JSON.parse(localStorage.getItem("sera_kullanicilar")) || VARSAYILAN_KULLANICILAR;
+        if (liste[id]) {
+            msg.className = "alert danger";
+            msg.innerText = "Bu Kullanıcı ID zaten kayıtlı!";
+            msg.style.display = "block";
+            return;
+        }
+
+        liste[id] = { sifre: sifre, rol: "Personel", adSoyad: adSoyad };
+        localStorage.setItem("sera_kullanicilar", JSON.stringify(liste));
+
+        msg.className = "alert success";
+        msg.innerText = adSoyad + " sisteme personel olarak eklendi! Artık giriş yapabilir.";
+        msg.style.display = "block";
+
+        document.getElementById("yeniKadi").value = "";
+        document.getElementById("yeniAdSoyad").value = "";
+        document.getElementById("yeniSifre").value = "";
+        personelleriCiz();
+    }
+
+    function personelSil(id) {
+        if (confirm("Bu personelin sistem erişimini kaldırmak istediğinize emin misiniz?")) {
+            var liste = JSON.parse(localStorage.getItem("sera_kullanicilar")) || VARSAYILAN_KULLANICILAR;
+            delete liste[id];
+            localStorage.setItem("sera_kullanicilar", JSON.stringify(liste));
+            personelleriCiz();
+        }
+    }
+
     function loglariCiz() {
         var logTbody = document.getElementById("logListesi");
         var loglar = JSON.parse(localStorage.getItem("giris_loglari")) || [];
@@ -349,19 +446,20 @@ veriler.sort(function(a, b) {
         document.getElementById("filtreBtn").innerText = filtreAcik ? "Tüm Ölçümleri Göster" : "Sadece Sınır Dışı (15–32°C Dışı) Ölçümleri Göster";
         ciz();
     }
-document.getElementById("derece").addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-        ekle();
-    }
-});
 
-var bugun = new Date().toISOString().split("T")[0];
-document.getElementById("ozetTarih").value = bugun;
-document.getElementById("tarih").value = bugun;
+    document.getElementById("derece").addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            ekle();
+        }
+    });
 
-ciz();
+    var bugun = new Date().toISOString().split("T")[0];
+    document.getElementById("ozetTarih").value = bugun;
+    document.getElementById("tarih").value = bugun;
 
+    ciz();
 </script>
+
 
 </body>
 </html>
