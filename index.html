@@ -4,166 +4,461 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta charset="UTF-8">
-    <title>Orhangazi Seracılık - Giriş</title>
+    <title>Orhangazi Seracılık - Sıcaklık Paneli</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-        body {
-            background: url('sera-arka-plan.jpg') no-repeat center center fixed;
-            background-size: cover;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .login-card {
-            background: rgba(217, 134, 112, 0.88);
-            backdrop-filter: blur(6px);
-            width: 92%;
-            max-width: 440px;
-            border-radius: 24px;
-            padding: 35px 40px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
-            color: #1e1e1e;
-        }
-        .subtitle { text-align: center; font-size: 0.9rem; font-weight: 700; margin-bottom: 5px; }
-        h2 { text-align: center; padding-bottom: 15px; border-bottom: 2px solid #1e1e1e; margin-bottom: 25px; }
-        .input-group { margin-bottom: 18px; }
-        .input-group label { display: block; font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
-        .input-group input {
-            width: 100%; padding: 12px; border-radius: 12px;
-            border: 1px solid rgba(0,0,0,0.2); background: rgba(255,255,255,0.92); font-size: 1rem;
-        }
-        .role-group { display: flex; justify-content: space-around; margin: 22px 0; font-weight: 600; }
-        .btn-login {
-            width: 100%; padding: 13px; background: #15803d; color: #fff;
-            border: none; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer;
-        }
-        .btn-login:hover { background: #166534; }
-        .error { background: #7f1d1d; color: #fecaca; padding: 10px; border-radius: 8px; margin-bottom: 15px; display: none; }
-        @media (max-width: 480px) {
-    .login-card { padding: 25px 20px; }
-    .role-group { flex-direction: column; gap: 12px; align-items: flex-start; }
+       * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+body {
+    background: url('panel-arka-plan.jpg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+    padding: 20px;
+    color: #f8fafc;
+}
+.container {
+    max-width: 920px;
+    margin: 0 auto;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(8px);
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: linear-gradient(135deg, #15803d, #065f46);
+    padding: 18px 22px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+.header h2 { font-size: 1.35rem; margin-bottom: 4px; }
+.header small { color: #bbf7d0; font-size: 0.85rem; display: block; }
+.btn-out {
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* İstatistik Kartları */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.card {
+    background: #1e293b;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #334155;
+}
+.card span { font-size: 0.85rem; color: #94a3b8; letter-spacing: 0.5px; }
+.card strong {
+    display: block;
+    font-size: 1.8rem;
+    color: #38bdf8;
+    margin-top: 6px;
+    white-space: nowrap;
+}
+
+.panel {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #334155;
+}
+.panel h3 {
+    margin-bottom: 14px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 8px;
+    font-size: 1.1rem;
+}
+.form-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+input {
+    flex: 1;
+    min-width: 140px;
+    padding: 11px 12px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #fff;
+    font-size: 0.95rem;
+}
+input[type="date"], input[type="time"] { color-scheme: dark; }
+
+.btn-add {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.btn-filter {
+    background: #d97706;
+    color: #fff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    width: 100%;
+    max-width: 380px;
+}
+
+.alert { padding: 12px; border-radius: 8px; margin-bottom: 14px; display: none; font-size: 0.95rem; }
+.danger { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
+.success { background: #064e3b; color: #a7f3d0; border: 1px solid #10b981; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+th { background: #0f172a; color: #94a3b8; }
+.out-row { background: rgba(220, 38, 38, 0.2); }
+
+/* MOBİL GÖRÜNÜM */
+@media (max-width: 600px) {
+    body { padding: 10px; }
+    .container { padding: 15px; border-radius: 16px; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .btn-out { align-self: flex-end; }
+    .form-row input, .btn-add { width: 100%; flex: none; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
 }
 
     </style>
 </head>
 <body>
-    <div class="login-card">
-        <div class="subtitle">ORHANGAZİ SERACILIK</div>
-        <h2>GİRİŞ</h2>
-        <div id="hata" class="error">Lütfen Kullanıcı ID ve Şifre giriniz!</div>
-        <div class="input-group">
-            <label>Kullanıcı ID:</label>
-            <input type="text" id="kadi" placeholder="Örn: yusuf">
+        <div class="container">
+        <div class="header">
+            <div>
+                <h2 id="panelBaslik">🍅 Orhangazi Seracılık - Domates Serası</h2>
+                <small id="kullaniciBilgi">Güvenli Aralık: 15°C – 32°C</small>
+            </div>
+            <button class="btn-out" onclick="window.location.href='index.html'">Çıkış Yap</button>
         </div>
-        <div class="input-group">
-            <label>Şifre:</label>
-            <input type="password" id="sifre" placeholder="Şifreniz">
-        </div>
-        <div class="role-group">
-            <label><input type="radio" name="rol" value="Personel" checked> PERSONEL</label>
-            <label><input type="radio" name="rol" value="Yönetici"> YÖNETİCİ</label>
-        </div>
-        <button class="btn-login" onclick="giris()">Giriş Yap</button>
-    </div>    
 
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <strong style="color: #cbd5e1;">Günlük İstatistik Özeti:</strong>
+            <input type="date" id="ozetTarih" value="2026-11-03" onchange="hesapla()" style="max-width: 190px; padding: 7px 10px;">
+        </div>
+
+        <div class="stats">
+            <div class="card"><span>EN DÜŞÜK</span><strong id="minKutusu">-</strong></div>
+            <div class="card"><span>EN YÜKSEK</span><strong id="maxKutusu">-</strong></div>
+            <div class="card"><span>ORTALAMA</span><strong id="ortKutusu">-</strong></div>
+        </div>
+
+        <div class="panel">
+            <h3>Yeni Sıcaklık Ölçümü Ekle</h3>
+            <div id="mesaj" class="alert"></div>
+            <div class="form-row">
+                <input type="date" id="tarih">
+                <input type="time" id="saat">
+                <input type="number" step="0.1" id="derece" placeholder="Sıcaklık (°C)">
+                <button class="btn-add" onclick="ekle()">Kaydet</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Ölçüm Listesi</h3>
+            <button class="btn-filter" id="filtreBtn" onclick="filtreDegis()">Sadece Sınır Dışı (15–32°C Dışı) Ölçümleri Göster</button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Saat</th>
+                        <th>Sıcaklık</th>
+                        <th>Durum</th>
+                        <th>Ölçümü Giren</th>
+                        <th id="islemBaslik" style="display:none;">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="liste"></tbody>
+            </table>
+        </div>
+        <!-- YÖNETİCİYE ÖZEL PERSONEL EKLEME / ÇIKARMA PANELİ -->
+        <div class="panel" id="personelYonetimPaneli" style="display:none; border-color: #10b981;">
+            <h3 style="color: #34d399;">👥 Personel Yönetimi (Yeni Personel Ekle / Çıkar)</h3>
+            <div id="personelMesaj" class="alert"></div>
+            <div class="form-row" style="margin-bottom: 15px;">
+                <input type="text" id="yeniKadi" placeholder="Kullanıcı ID (örn: mehmet)">
+                <input type="text" id="yeniAdSoyad" placeholder="Ad Soyad (örn: Mehmet Demir)">
+                <input type="text" id="yeniSifre" placeholder="Şifre (örn: Mehmet123*)">
+                <button class="btn-add" onclick="personelEkle()">Personel Ekle</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kullanıcı ID</th>
+                        <th>Ad Soyad</th>
+                        <th>Yetki</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="personelListesi"></tbody>
+            </table>
+        </div>
+
+        <!-- SADECE YÖNETİCİYE ÖZEL PANEL -->
+        <div class="panel" id="yoneticiPaneli" style="display:none; border-color: #f59e0b;">
+            <h3 style="color: #fbbf24;">🛡️ Yönetici Denetim Paneli — Sisteme Giriş Kayıtları</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kullanıcı Adı</th>
+                        <th>Yetki Rolü</th>
+                        <th>Giriş Tarihi ve Saati</th>
+                    </tr>
+                </thead>
+                <tbody id="logListesi"></tbody>
+            </table>
+        </div>
     <script>
-    // Varsayılan kullanıcılar
+    var aktifKullanici = localStorage.getItem("aktif_kullanici") || "Yusuf Bey";
+    var aktifRol = localStorage.getItem("aktif_rol") || "Yönetici";
+    var yoneticiMi = (aktifRol === "Yönetici");
+
     const VARSAYILAN_KULLANICILAR = {
         "yusuf": { sifre: "Yusuf123*", rol: "Yönetici", adSoyad: "Yusuf Bey" },
         "ahmet": { sifre: "Ahmet123*", rol: "Personel", adSoyad: "Ahmet Yılmaz" },
         "fatma": { sifre: "Fatma123*", rol: "Personel", adSoyad: "Fatma Kaya" }
     };
 
-    // Hafızada kayıtlı kullanıcı listesi yoksa varsayılanları kaydet
     if (!localStorage.getItem("sera_kullanicilar")) {
         localStorage.setItem("sera_kullanicilar", JSON.stringify(VARSAYILAN_KULLANICILAR));
     }
 
-    function sifrePuani(s) {
-        var puan = 0;
-        if (s.length >= 8) puan++;
-        if (/[A-Z]/.test(s)) puan++;
-        if (/[a-z]/.test(s)) puan++;
-        if (/[0-9]/.test(s)) puan++;
-        if (/[\W_]/.test(s)) puan++;
-        return puan;
+    document.getElementById("kullaniciBilgi").innerText = "Aktif Kullanıcı: " + aktifKullanici + " (" + aktifRol + ") | Güvenli Aralık: 15°C – 32°C";
+
+    if (yoneticiMi) {
+        document.getElementById("panelBaslik").innerText = "👑 Orhangazi Seracılık - Yönetici Kontrol Paneli";
+        document.getElementById("personelYonetimPaneli").style.display = "block";
+        document.getElementById("yoneticiPaneli").style.display = "block";
+        document.getElementById("islemBaslik").style.display = "table-cell";
+        personelleriCiz();
+        loglariCiz();
     }
 
-    document.getElementById("sifre").addEventListener("input", function() {
-        var s = this.value;
-        var p = sifrePuani(s);
-        var bilgi = document.getElementById("gucBilgi");
+    var kayitliVeriler = localStorage.getItem("sera_veriler");
+    var veriler = kayitliVeriler ? JSON.parse(kayitliVeriler) : [];
 
-        if (s.length === 0) {
-            bilgi.innerText = "Şifre Gücü: Henüz girilmedi";
-            bilgi.style.color = "#1e1e1e";
-        } else if (p <= 2) {
-            bilgi.innerText = "Şifre Gücü: Zayıf";
-            bilgi.style.color = "#991b1b";
-        } else if (p <= 4) {
-            bilgi.innerText = "Şifre Gücü: Orta";
-            bilgi.style.color = "#92400e";
+    if (veriler.length === 0) {
+        veriler = [
+            { tarih: "2026-12-29", saat: "06:00", derece: 13.5, giren: "Yusuf Bey" },
+            { tarih: "2026-12-29", saat: "12:00", derece: 18.0, giren: "Yusuf Bey" },
+            { tarih: "2026-12-29", saat: "15:00", derece: 12.5, giren: "Fatma Kaya" },
+            { tarih: "2026-11-03", saat: "06:00", derece: 14.5, giren: "Ahmet Yılmaz" },
+            { tarih: "2026-11-03", saat: "12:00", derece: 29.0, giren: "Fatma Kaya" },
+            { tarih: "2026-11-03", saat: "15:00", derece: 34.0, giren: "Ahmet Yılmaz" }
+        ];
+        localStorage.setItem("sera_veriler", JSON.stringify(veriler));
+    }
+
+    var filtreAcik = false;
+
+    function hesapla() {
+        var secilenGun = document.getElementById("ozetTarih").value;
+        var min = null, max = null, toplam = 0, sayac = 0;
+
+        for (var i = 0; i < veriler.length; i++) {
+            if (veriler[i].tarih === secilenGun) {
+                var d = Number(veriler[i].derece);
+                if (min === null || d < min) min = d;
+                if (max === null || d > max) max = d;
+                toplam += d;
+                sayac++;
+            }
+        }
+
+        if (sayac === 0) {
+            document.getElementById("minKutusu").innerText = "Kayıt yok";
+            document.getElementById("maxKutusu").innerText = "Kayıt yok";
+            document.getElementById("ortKutusu").innerText = "Kayıt yok";
         } else {
-            bilgi.innerText = "Şifre Gücü: Güçlü";
-            bilgi.style.color = "#14532d";
+            document.getElementById("minKutusu").innerText = min.toFixed(1) + " °C";
+            document.getElementById("maxKutusu").innerText = max.toFixed(1) + " °C";
+            document.getElementById("ortKutusu").innerText = (toplam / sayac).toFixed(1) + " °C";
         }
-    });
-
-    function giris() {
-        var hamKadi = document.getElementById("kadi").value.trim();
-        var kadi = hamKadi.toLocaleLowerCase("tr-TR");
-        var sifre = document.getElementById("sifre").value.trim();
-        var secilenRol = document.querySelector('input[name="rol"]:checked').value;
-        var hata = document.getElementById("hata");
-
-        if (kadi === "" || sifre === "") {
-            hata.innerText = "Lütfen Kullanıcı ID ve Şifre giriniz!";
-            hata.style.display = "block";
-            return;
-        }
-
-        // Güncel kullanıcı listesini hafızadan oku
-        var KULLANICILAR = JSON.parse(localStorage.getItem("sera_kullanicilar")) || VARSAYILAN_KULLANICILAR;
-        var kayitli = KULLANICILAR[kadi];
-
-        if (!kayitli) {
-            hata.innerText = "Hata: Böyle bir kullanıcı bulunamadı!";
-            hata.style.display = "block";
-            return;
-        }
-
-        if (kayitli.rol !== secilenRol) {
-            hata.innerText = "Yetki Hatası: '" + kayitli.adSoyad + "' sadece " + kayitli.rol.toUpperCase() + " olarak giriş yapabilir!";
-            hata.style.display = "block";
-            return;
-        }
-
-        if (kayitli.sifre !== sifre) {
-            hata.innerText = "Hata: Girdiğiniz şifre yanlış!";
-            hata.style.display = "block";
-            return;
-        }
-
-        localStorage.setItem("aktif_kullanici", kayitli.adSoyad);
-        localStorage.setItem("aktif_rol", kayitli.rol);
-
-        var loglar = JSON.parse(localStorage.getItem("giris_loglari")) || [];
-        var simdi = new Date();
-        var zamanDamgasi = simdi.toLocaleDateString("tr-TR") + " " + simdi.toLocaleTimeString("tr-TR", {hour: '2-digit', minute:'2-digit'});
-        loglar.unshift({ kullanici: kayitli.adSoyad, rol: kayitli.rol, zaman: zamanDamgasi });
-        localStorage.setItem("giris_loglari", JSON.stringify(loglar));
-
-        window.location.href = "panel.html";
     }
 
-    document.addEventListener("keydown", function(event) {
+    function ciz() {
+        veriler.sort(function(a, b) {
+            var zamanA = a.tarih + " " + a.saat;
+            var zamanB = b.tarih + " " + b.saat;
+            return zamanB.localeCompare(zamanA);
+        });
+
+        var tbody = document.getElementById("liste");
+        tbody.innerHTML = "";
+
+        for (var i = 0; i < veriler.length; i++) {
+            var v = veriler[i];
+            var disarda = (v.derece < 15 || v.derece > 32);
+            if (filtreAcik && !disarda) continue;
+
+            var durum = "Normal (Güvenli)";
+            var sinif = "";
+            if (v.derece < 15) { durum = "Düşük (<15°C)"; sinif = "out-row"; }
+            else if (v.derece > 32) { durum = "Yüksek (>32°C)"; sinif = "out-row"; }
+
+            var silHucresi = yoneticiMi
+                ? "<td><button onclick='kayitSil(" + i + ")' style='background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer;'>Sil</button></td>"
+                : "";
+
+            tbody.innerHTML +=
+                "<tr class='" + sinif + "'>" +
+                "<td>" + v.tarih + "</td>" +
+                "<td>" + v.saat + "</td>" +
+                "<td><b>" + v.derece + " °C</b></td>" +
+                "<td>" + durum + "</td>" +
+                "<td>" + (v.giren || "Sistem") + "</td>" +
+                silHucresi +
+                "</tr>";
+        }
+        hesapla();
+    }
+
+    function ekle() {
+        var t = document.getElementById("tarih").value;
+        var s = document.getElementById("saat").value;
+        var d = parseFloat(document.getElementById("derece").value);
+        var m = document.getElementById("mesaj");
+
+        if (!t || !s || isNaN(d)) {
+            m.className = "alert danger";
+            m.innerText = "Lütfen tarih, saat ve sıcaklık alanlarının tamamını doldurunuz!";
+            m.style.display = "block";
+            return;
+        }
+
+        veriler.push({ tarih: t, saat: s, derece: d, giren: aktifKullanici });
+        localStorage.setItem("sera_veriler", JSON.stringify(veriler));
+        document.getElementById("ozetTarih").value = t;
+
+        if (d > 35) {
+            m.className = "alert danger";
+            m.innerText = "KRİTİK UYARI: Sıcaklık 35°C üzerine çıktı (" + d + "°C)! Domatesler zarar görebilir!";
+        } else if (d < 15 || d > 32) {
+            m.className = "alert danger";
+            m.innerText = "UYARI: Ölçüm (" + d + "°C) güvenli aralığın (15–32°C) dışında!";
+        } else {
+            m.className = "alert success";
+            m.innerText = "Ölçüm başarıyla kaydedildi (" + d + "°C - Güvenli).";
+        }
+        m.style.display = "block";
+        document.getElementById("derece").value = "";
+        ciz();
+    }
+
+    function kayitSil(index) {
+        if (confirm("Bu ölçüm kaydını silmek istediğinize emin misiniz?")) {
+            veriler.splice(index, 1);
+            localStorage.setItem("sera_veriler", JSON.stringify(veriler));
+            ciz();
+        }
+    }
+
+    // PERSONEL EKLEME / SİLME FONKSİYONLARI
+    function personelleriCiz() {
+        var pTbody = document.getElementById("personelListesi");
+        var liste = JSON.parse(localStorage.getItem("sera_kullanicilar")) || VARSAYILAN_KULLANICILAR;
+        pTbody.innerHTML = "";
+
+        for (var id in liste) {
+            var kisi = liste[id];
+            var islemBtn = (kisi.rol === "Yönetici")
+                ? "<span style='color:#94a3b8; font-size:0.85rem;'>Ana Yönetici</span>"
+                : "<button onclick=\"personelSil('" + id + "')\" style='background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer;'>Çıkar</button>";
+
+            pTbody.innerHTML += "<tr><td><b>" + id + "</b></td><td>" + kisi.adSoyad + "</td><td>" + kisi.rol + "</td><td>" + islemBtn + "</td></tr>";
+        }
+    }
+
+    function personelEkle() {
+        var id = document.getElementById("yeniKadi").value.trim().toLocaleLowerCase("tr-TR");
+        var adSoyad = document.getElementById("yeniAdSoyad").value.trim();
+        var sifre = document.getElementById("yeniSifre").value.trim();
+        var msg = document.getElementById("personelMesaj");
+
+        if (!id || !adSoyad || !sifre) {
+            msg.className = "alert danger";
+            msg.innerText = "Lütfen Kullanıcı ID, Ad Soyad ve Şifre alanlarının tamamını doldurunuz!";
+            msg.style.display = "block";
+            return;
+        }
+
+        var liste = JSON.parse(localStorage.getItem("sera_kullanicilar")) || VARSAYILAN_KULLANICILAR;
+        if (liste[id]) {
+            msg.className = "alert danger";
+            msg.innerText = "Bu Kullanıcı ID zaten kayıtlı!";
+            msg.style.display = "block";
+            return;
+        }
+
+        liste[id] = { sifre: sifre, rol: "Personel", adSoyad: adSoyad };
+        localStorage.setItem("sera_kullanicilar", JSON.stringify(liste));
+
+        msg.className = "alert success";
+        msg.innerText = adSoyad + " sisteme personel olarak eklendi! Artık giriş yapabilir.";
+        msg.style.display = "block";
+
+        document.getElementById("yeniKadi").value = "";
+        document.getElementById("yeniAdSoyad").value = "";
+        document.getElementById("yeniSifre").value = "";
+        personelleriCiz();
+    }
+
+    function personelSil(id) {
+        if (confirm("Bu personelin sistem erişimini kaldırmak istediğinize emin misiniz?")) {
+            var liste = JSON.parse(localStorage.getItem("sera_kullanicilar")) || VARSAYILAN_KULLANICILAR;
+            delete liste[id];
+            localStorage.setItem("sera_kullanicilar", JSON.stringify(liste));
+            personelleriCiz();
+        }
+    }
+
+    function loglariCiz() {
+        var logTbody = document.getElementById("logListesi");
+        var loglar = JSON.parse(localStorage.getItem("giris_loglari")) || [];
+        logTbody.innerHTML = "";
+        for (var i = 0; i < loglar.length; i++) {
+            logTbody.innerHTML += "<tr><td>" + loglar[i].kullanici + "</td><td>" + loglar[i].rol + "</td><td>" + loglar[i].zaman + "</td></tr>";
+        }
+    }
+
+    function filtreDegis() {
+        filtreAcik = !filtreAcik;
+        document.getElementById("filtreBtn").innerText = filtreAcik ? "Tüm Ölçümleri Göster" : "Sadece Sınır Dışı (15–32°C Dışı) Ölçümleri Göster";
+        ciz();
+    }
+
+    document.getElementById("derece").addEventListener("keydown", function(event) {
         if (event.key === "Enter") {
-            giris();
+            ekle();
         }
     });
-</script>
 
+    var bugun = new Date().toISOString().split("T")[0];
+    document.getElementById("ozetTarih").value = bugun;
+    document.getElementById("tarih").value = bugun;
+
+    ciz();
+</script>
 
 
 </body>
