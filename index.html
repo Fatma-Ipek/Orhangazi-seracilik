@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta charset="UTF-8">
+    <title>Orhangazi Seracılık - Giriş</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body {
+            background: url('sera-arka-plan.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: rgba(217, 134, 112, 0.88);
+            backdrop-filter: blur(6px);
+            width: 92%;
+            max-width: 440px;
+            border-radius: 24px;
+            padding: 35px 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+            color: #1e1e1e;
+        }
+        .subtitle { text-align: center; font-size: 0.9rem; font-weight: 700; margin-bottom: 5px; }
+        h2 { text-align: center; padding-bottom: 15px; border-bottom: 2px solid #1e1e1e; margin-bottom: 25px; }
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+        .input-group input {
+            width: 100%; padding: 12px; border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.2); background: rgba(255,255,255,0.92); font-size: 1rem;
+        }
+        .role-group { display: flex; justify-content: space-around; margin: 22px 0; font-weight: 600; }
+        .btn-login {
+            width: 100%; padding: 13px; background: #15803d; color: #fff;
+            border: none; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer;
+        }
+        .btn-login:hover { background: #166534; }
+        .error { background: #7f1d1d; color: #fecaca; padding: 10px; border-radius: 8px; margin-bottom: 15px; display: none; }
+        @media (max-width: 480px) {
+    .login-card { padding: 25px 20px; }
+    .role-group { flex-direction: column; gap: 12px; align-items: flex-start; }
+}
+
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="subtitle">ORHANGAZİ SERACILIK</div>
+        <h2>GİRİŞ</h2>
+        <div id="hata" class="error">Lütfen Kullanıcı ID ve Şifre giriniz!</div>
+        <div class="input-group">
+            <label>Kullanıcı ID:</label>
+            <input type="text" id="kadi" placeholder="Örn: yusuf">
+        </div>
+        <div class="input-group">
+            <label>Şifre:</label>
+            <input type="password" id="sifre" placeholder="Şifreniz">
+        </div>
+        <div class="role-group">
+            <label><input type="radio" name="rol" value="Personel" checked> PERSONEL</label>
+            <label><input type="radio" name="rol" value="Yönetici"> YÖNETİCİ</label>
+        </div>
+        <button class="btn-login" onclick="giris()">Giriş Yap</button>
+    </div>    
+
+    <script>
+    // Sistemdeki kayıtlı kullanıcılar ve şifreleri
+    const KULLANICILAR = {
+        "yusuf": { sifre: "Yusuf123*", rol: "Yönetici", adSoyad: "Yusuf Bey" },
+        "ahmet": { sifre: "Ahmet123*", rol: "Personel", adSoyad: "Ahmet Yılmaz" },
+        "fatma":  { sifre: "Fatma123*",  rol: "Personel", adSoyad: "Fatma Kaya" }
+    };
+
+    function sifrePuani(s) {
+        var puan = 0;
+        if (s.length >= 8) puan++;
+        if (/[A-Z]/.test(s)) puan++;
+        if (/[a-z]/.test(s)) puan++;
+        if (/[0-9]/.test(s)) puan++;
+        if (/[\W_]/.test(s)) puan++;
+        return puan;
+    }
+
+    document.getElementById("sifre").addEventListener("input", function() {
+        var s = this.value;
+        var p = sifrePuani(s);
+        var bilgi = document.getElementById("gucBilgi");
+
+        if (s.length === 0) {
+            bilgi.innerText = "Şifre Gücü: Henüz girilmedi";
+            bilgi.style.color = "#1e1e1e";
+        } else if (p <= 2) {
+            bilgi.innerText = "Şifre Gücü: Zayıf";
+            bilgi.style.color = "#991b1b";
+        } else if (p <= 4) {
+            bilgi.innerText = "Şifre Gücü: Orta";
+            bilgi.style.color = "#92400e";
+        } else {
+            bilgi.innerText = "Şifre Gücü: Güçlü";
+            bilgi.style.color = "#14532d";
+        }
+    });
+
+    function giris() {
+        var kadi = document.getElementById("kadi").value.trim().toLowerCase();
+        var sifre = document.getElementById("sifre").value.trim();
+        var secilenRol = document.querySelector('input[name="rol"]:checked').value;
+        var hata = document.getElementById("hata");
+
+        if (kadi === "" || sifre === "") {
+            hata.innerText = "Lütfen Kullanıcı ID ve Şifre giriniz!";
+            hata.style.display = "block";
+            return;
+        }
+
+        // Kullanıcı sistemde kayıtlı mı?
+        var kayitli = KULLANICILAR[kadi];
+        if (!kayitli) {
+            hata.innerText = "Hata: Böyle bir kullanıcı bulunamadı! (Geçerli: Yusuf, Ahmet, Fatma)";
+            hata.style.display = "block";
+            return;
+        }
+
+        // Rol eşleşiyor mu?
+        if (kayitli.rol !== secilenRol) {
+            hata.innerText = "Yetki Hatası: '" + kayitli.adSoyad + "' sadece " + kayitli.rol.toUpperCase() + " olarak giriş yapabilir!";
+            hata.style.display = "block";
+            return;
+        }
+
+        // Şifre doğru mu?
+        if (kayitli.sifre !== sifre) {
+            hata.innerText = "Hata: Girdiğiniz şifre yanlış!";
+            hata.style.display = "block";
+            return;
+        }
+
+        // Aktif kullanıcıyı kaydet
+        localStorage.setItem("aktif_kullanici", kayitli.adSoyad);
+        localStorage.setItem("aktif_rol", kayitli.rol);
+
+        // Giriş kaydını oluştur (Yönetici ekranında görünecek)
+        var loglar = JSON.parse(localStorage.getItem("giris_loglari")) || [];
+        var simdi = new Date();
+        var zamanDamgasi = simdi.toLocaleDateString("tr-TR") + " " + simdi.toLocaleTimeString("tr-TR", {hour: '2-digit', minute:'2-digit'});
+        loglar.unshift({ kullanici: kayitli.adSoyad, rol: kayitli.rol, zaman: zamanDamgasi });
+        localStorage.setItem("giris_loglari", JSON.stringify(loglar));
+
+        window.location.href = "panel.html";
+    }
+    document.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        giris();
+    }
+});
+
+</script>
+
+
+</body>
+</html>
